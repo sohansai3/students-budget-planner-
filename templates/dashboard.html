@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Overview — Pennywise{% endblock %}
+{% block content %}
+<section class="dashboard-page">
+  <div class="welcome-row"><div><span class="eyebrow">{{ month|upper }} OVERVIEW</span><h1>Hey, {{ current_user.name.split()[0] }} <span>👋</span></h1><p>Here's how your money is looking this month.</p></div><a class="button" href="{{ url_for('transactions') }}#add-entry">+ Add transaction</a></div>
+  {% if budget_percent >= 80 %}
+    <div class="budget-alert {% if budget_percent >= 100 %}alert-danger{% endif %}"><span>⚠</span><div><strong>{% if budget_percent >= 100 %}You've reached your monthly budget{% else %}You're getting close to your monthly budget{% endif %}</strong><p>You've used {{ budget_percent }}% of your planned spending. Take a look at your budget to stay on track.</p></div><a href="{{ url_for('budget') }}">View budget →</a></div>
+  {% endif %}
+  <div class="summary-grid">
+    <article class="summary-tile balance-tile"><div class="tile-label">Money left this month <span class="tile-icon">◉</span></div><strong>₹{{ "%.2f"|format(balance) }}</strong><div class="tile-foot"><span>Income minus expenses</span><span class="tile-dot green-dot"></span></div></article>
+    <article class="summary-tile"><div class="tile-label">Income <span class="tile-icon income-icon">↙</span></div><strong>₹{{ "%.2f"|format(income) }}</strong><div class="tile-foot"><span>Received this month</span></div></article>
+    <article class="summary-tile"><div class="tile-label">Spent <span class="tile-icon expense-icon">↗</span></div><strong>₹{{ "%.2f"|format(expenses) }}</strong><div class="tile-foot"><span>Of ₹{{ "%.0f"|format(budget) }} monthly budget</span></div></article>
+    <article class="summary-tile"><div class="tile-label">Savings rate <span class="tile-icon savings-icon">✦</span></div><strong>{% if income > 0 %}{{ "%.0f"|format((income-expenses)/income*100) }}%{% else %}—{% endif %}</strong><div class="tile-foot"><span>Based on this month's income</span></div></article>
+  </div>
+  <div class="dashboard-grid">
+    <article class="panel chart-panel">
+      <div class="panel-head"><div><h2>Income vs. expenses</h2><p>Your money over the last 6 months</p></div><span class="chart-legend"><i></i> Income <i></i> Expenses</span></div>
+      <div class="chart-holder"><canvas id="trend-chart" aria-label="Income and expenses during the last six months"></canvas></div>
+    </article>
+    <article class="panel budget-panel">
+      <div class="panel-head"><div><h2>Monthly budget</h2><p>{{ month }}</p></div><a class="subtle-link" href="{{ url_for('budget') }}">Edit</a></div>
+      <div class="budget-progress-copy"><strong>₹{{ "%.2f"|format(remaining) }}</strong><span>left to spend</span></div>
+      <div class="progress-track"><i style="width: {{ [budget_percent, 100]|min }}%;"></i></div>
+      <div class="progress-foot"><span>₹{{ "%.2f"|format(expenses) }} spent</span><span>₹{{ "%.0f"|format(budget) }} budget</span></div>
+      <div class="category-mini">
+        {% for row in categories[:4] %}
+          <div><span class="category-dot dot-{{ loop.index }}"></span><span>{{ row.category }}</span><strong>₹{{ "%.0f"|format(row.amount) }}</strong></div>
+        {% else %}<p class="muted">Add an expense to see your spending categories.</p>{% endfor %}
+      </div>
+    </article>
+    <article class="panel transactions-panel">
+      <div class="panel-head"><div><h2>Recent transactions</h2><p>Your latest money moves</p></div><a class="subtle-link" href="{{ url_for('transactions') }}">See all →</a></div>
+      <div class="recent-list">
+        {% for row in transactions %}
+          <div class="recent-row"><span class="transaction-icon {% if row.kind == 'income' %}income-bg{% else %}expense-bg{% endif %}">{% if row.kind == 'income' %}↙{% else %}↗{% endif %}</span><div class="recent-name"><strong>{{ row.title }}</strong><span>{{ row.category }} · {{ row.transaction_date }}</span></div><b class="{% if row.kind == 'income' %}money-in{% else %}money-out{% endif %}">{% if row.kind == 'income' %}+{% else %}−{% endif %}₹{{ "%.2f"|format(row.amount) }}</b></div>
+        {% else %}<div class="empty-inline">No transactions yet. Start by adding one.</div>{% endfor %}
+      </div>
+    </article>
+    <article class="panel goals-panel">
+      <div class="panel-head"><div><h2>Savings goals</h2><p>Keep moving toward what matters</p></div><a class="subtle-link" href="{{ url_for('goals') }}">See all →</a></div>
+      {% for goal in goals %}
+        <div class="goal-row"><span class="goal-badge">{% if loop.index == 1 %}✦{% else %}◎{% endif %}</span><div class="goal-main"><div><strong>{{ goal.name }}</strong><span>{{ "%.0f"|format(goal.saved/goal.target*100) }}%</span></div><div class="goal-progress"><i style="width: {{ [goal.saved/goal.target*100,100]|min }}%"></i></div><small>₹{{ "%.0f"|format(goal.saved) }} of ₹{{ "%.0f"|format(goal.target) }}</small></div></div>
+      {% else %}<div class="empty-inline">Create your first savings goal.</div>{% endfor %}
+    </article>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.pennywiseTrend = {{ monthly|tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

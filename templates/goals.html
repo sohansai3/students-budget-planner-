@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Savings goals — Pennywise{% endblock %}
+{% block content %}
+<section class="dashboard-page">
+  <div class="welcome-row page-title-row"><div><span class="eyebrow">DREAM IT, THEN PLAN IT</span><h1>Savings goals</h1><p>Little by little, you can get there.</p></div><a class="button" href="#new-goal">+ New goal</a></div>
+  <div class="goal-card-grid">
+    {% for goal in goals %}
+      {% set progress = [goal.saved / goal.target * 100, 100]|min %}
+      <article class="panel goal-card">
+        <div class="goal-card-head"><span class="goal-large-icon">{% if loop.index % 3 == 1 %}💻{% elif loop.index % 3 == 2 %}✈️{% else %}🌱{% endif %}</span><form action="{{ url_for('delete_goal', goal_id=goal.id) }}" method="post" onsubmit="return confirm('Delete this savings goal?')"><button class="delete-icon" aria-label="Delete {{ goal.name }}">×</button></form></div>
+        <h2>{{ goal.name }}</h2><div class="goal-amounts"><strong>₹{{ "%.2f"|format(goal.saved) }}</strong><span>of ₹{{ "%.2f"|format(goal.target) }}</span></div>
+        <div class="goal-progress large-progress"><i style="width: {{ progress }}%"></i></div>
+        <div class="goal-footer"><span>{{ "%.0f"|format(progress) }}% saved</span><span>{% if goal.deadline %}Target {{ goal.deadline }}{% else %}No deadline{% endif %}</span></div>
+        {% if goal.saved >= goal.target %}<div class="goal-complete">✦ Goal reached — amazing work!</div>{% else %}
+          <form class="contribution-form" action="{{ url_for('contribute_goal', goal_id=goal.id) }}" method="post"><label>Save a little more <div><span>₹</span><input type="number" name="amount" step="0.01" min="0.01" placeholder="Amount" required></div></label><button type="submit">Add</button></form>
+        {% endif %}
+      </article>
+    {% else %}<div class="empty-state"><span class="empty-emoji">◎</span><h2>Your next big thing starts here.</h2><p>Create your first savings goal and start making progress.</p><a class="button" href="#new-goal">Create a goal</a></div>{% endfor %}
+  </div>
+  <article class="panel new-goal-panel" id="new-goal">
+    <div class="panel-head"><div><h2>Create a savings goal</h2><p>What are you looking forward to?</p></div></div>
+    <form method="post" class="goal-form">
+      <label>Goal name<input type="text" name="name" maxlength="100" placeholder="e.g. New laptop" required></label>
+      <label>Target amount (₹)<input type="number" name="target" min="0.01" max="100000000" step="0.01" placeholder="50000" required></label>
+      <label>Already saved (₹)<input type="number" name="saved" min="0" max="100000000" step="0.01" value="0"></label>
+      <label>Target date <span class="optional">(optional)</span><input type="date" name="deadline" min="{{ today }}"></label>
+      <button class="button" type="submit">Create goal <span>→</span></button>
+    </form>
+  </article>
+</section>
+{% endblock %}

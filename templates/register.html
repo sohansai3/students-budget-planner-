@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Create account — Pennywise{% endblock %}
+{% block content %}
+<section class="auth-page">
+  <form class="auth-card" method="post">
+    <span class="eyebrow">A FRESH START</span><h1>Let's get you set up.</h1><p>It only takes a minute to make your money feel more manageable.</p>
+    {% if error %}<div class="form-error">{{ error }}</div>{% endif %}
+    <label>Your name<input type="text" name="name" placeholder="Your name" maxlength="80" required autocomplete="name"></label>
+    <label>Email address<input type="email" name="email" placeholder="you@university.edu" required autocomplete="email"></label>
+    <label>Create a password<input type="password" name="password" placeholder="At least 8 characters" minlength="8" required autocomplete="new-password"></label>
+    <button class="button button-full" type="submit">Create account <span>→</span></button>
+    <div class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Log in</a></div>
+  </form>
+</section>
+{% endblock %}

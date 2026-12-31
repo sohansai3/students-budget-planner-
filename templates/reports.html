@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Reports — Pennywise{% endblock %}
+{% block content %}
+<section class="dashboard-page">
+  <div class="welcome-row page-title-row"><div><span class="eyebrow">YOUR MONTHLY RECAP</span><h1>Reports</h1><p>A clearer picture of your money habits.</p></div><a class="button button-outline" href="{{ url_for('export_report', month=month) }}">↓ Export CSV</a></div>
+  <div class="report-toolbar"><form method="get"><label>Choose a month<input type="month" name="month" value="{{ month }}"></label><button class="button button-small">View report</button></form></div>
+  <div class="report-stats">
+    <article><span>Total income</span><strong class="money-in">₹{{ "%.2f"|format(income) }}</strong></article>
+    <article><span>Total expenses</span><strong class="money-out">₹{{ "%.2f"|format(expenses) }}</strong></article>
+    <article><span>Net savings</span><strong>₹{{ "%.2f"|format(savings) }}</strong></article>
+    <article><span>Budget used</span><strong>{{ budget_percent }}%</strong><div class="progress-track"><i style="width: {{ [budget_percent,100]|min }}%"></i></div></article>
+  </div>
+  <div class="report-columns">
+    <article class="panel report-categories"><div class="panel-head"><div><h2>Expense categories</h2><p>How your spending was split</p></div></div>
+      {% for row in categories %}<div class="report-category"><div><span class="category-dot dot-{{ loop.index }}"></span><strong>{{ row.category }}</strong><span>{{ "%.0f"|format(row.amount / expenses * 100) if expenses else 0 }}%</span><b>₹{{ "%.2f"|format(row.amount) }}</b></div><div class="breakdown-track"><i class="bar-{{ loop.index }}" style="width: {{ row.amount / expenses * 100 if expenses else 0 }}%"></i></div></div>
+      {% else %}<div class="empty-inline">No expense activity for this month.</div>{% endfor %}
+    </article>
+    <article class="panel report-insight"><span class="insight-icon">✦</span><h2>{% if savings > 0 %}You're building momentum.{% elif expenses > 0 %}A fresh month, a fresh start.{% else %}Your money story starts here.{% endif %}</h2><p>{% if savings > 0 %}You kept ₹{{ "%.2f"|format(savings) }} after expenses this month. Keep making intentional choices and your goals will get closer.{% elif expenses > 0 %}Your spending was higher than your recorded income. Review your categories and update your budget to make a plan that works.{% else %}Add income and expenses to see a personalized summary of your finances.{% endif %}</p><a href="{{ url_for('budget') }}">Review your budget →</a></article>
+  </div>
+  <article class="panel transaction-table-panel report-transactions"><div class="panel-head"><div><h2>All activity</h2><p>Transactions in {{ month }}</p></div></div>
+    <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Transaction</th><th>Category</th><th>Date</th><th>Type</th><th>Amount</th></tr></thead><tbody>
+    {% for row in transactions %}<tr><td><strong>{{ row.title }}</strong>{% if row.note %}<small>{{ row.note }}</small>{% endif %}</td><td>{{ row.category }}</td><td>{{ row.transaction_date }}</td><td><span class="kind-tag {{ row.kind }}">{{ row.kind|title }}</span></td><td class="{% if row.kind == 'income' %}money-in{% else %}money-out{% endif %}">{% if row.kind == 'income' %}+{% else %}−{% endif %}₹{{ "%.2f"|format(row.amount) }}</td></tr>
+    {% else %}<tr><td colspan="5" class="table-empty">No transactions to include.</td></tr>{% endfor %}</tbody></table></div>
+  </article>
+</section>
+{% endblock %}

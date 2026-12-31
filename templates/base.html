@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9fc">
+  <title>{% block title %}Pennywise — Student Budget Planner{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% if current_user %}app-body{% endif %}">
+{% if current_user %}
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-icon">p.</span><span>Pennywise</span></a>
+    <div class="sidebar-caption">MENU</div>
+    <nav class="side-nav">
+      <a class="{% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span>◫</span> Overview</a>
+      <a class="{% if request.endpoint == 'transactions' %}active{% endif %}" href="{{ url_for('transactions') }}"><span>⇄</span> Transactions</a>
+      <a class="{% if request.endpoint == 'budget' %}active{% endif %}" href="{{ url_for('budget') }}"><span>▤</span> My budget</a>
+      <a class="{% if request.endpoint == 'goals' %}active{% endif %}" href="{{ url_for('goals') }}"><span>◎</span> Savings goals</a>
+      <a class="{% if request.endpoint == 'reports' %}active{% endif %}" href="{{ url_for('reports') }}"><span>▥</span> Reports</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="tip-card"><span class="tip-icon">✦</span><strong>Small steps add up.</strong><p>Every little bit you save is progress toward your goals.</p></div>
+      <form action="{{ url_for('logout') }}" method="post"><button class="logout-button" type="submit"><span>↪</span> Log out</button></form>
+    </div>
+  </aside>
+  <header class="topbar">
+    <div class="mobile-brand"><span class="brand-icon">p.</span> Pennywise</div>
+    <div class="topbar-date">{{ today }}</div>
+    <div class="profile"><div class="avatar">{{ current_user.name[:1]|upper }}</div><div><strong>{{ current_user.name }}</strong><span>Student account</span></div></div>
+  </header>
+  <main class="app-main">
+{% else %}
+  <header class="public-nav">
+    <a class="brand" href="{{ url_for('index') }}"><span class="brand-icon">p.</span><span>Pennywise</span></a>
+    <nav><a href="#features">Why Pennywise</a><a href="#how-it-works">How it works</a></nav>
+    <div><a class="nav-login" href="{{ url_for('login') }}">Log in</a><a class="button button-small" href="{{ url_for('register') }}">Get started</a></div>
+  </header>
+  <main>
+{% endif %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="flash-stack">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+  </main>
+{% if current_user %}
+  <footer class="app-footer">Your money, your plan. <span>Made for student life ✦</span></footer>
+{% else %}
+  <footer class="public-footer"><a class="brand" href="{{ url_for('index') }}"><span class="brand-icon">p.</span><span>Pennywise</span></a><span>Build good money habits, one day at a time.</span></footer>
+{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

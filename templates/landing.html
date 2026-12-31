@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Pennywise — Money confidence starts here{% endblock %}
+{% block content %}
+<section class="landing-hero">
+  <div class="hero-copy">
+    <div class="hero-tag"><span>✦</span> MONEY MANAGEMENT, MADE STUDENT-SIMPLE</div>
+    <h1>Make your money<br>go <em>further.</em></h1>
+    <p>Know where your money goes, plan for what matters, and feel good about your finances — all in one place.</p>
+    <div class="hero-actions"><a class="button" href="{{ url_for('register') }}">Start planning for free <span>→</span></a><a class="hero-login" href="{{ url_for('login') }}">I already have an account</a></div>
+    <div class="trust-line"><div class="mini-avatars"><i>A</i><i>M</i><i>S</i></div><span>Made for students, by people who get it.</span></div>
+  </div>
+  <div class="hero-preview">
+    <div class="preview-deco deco-one"></div><div class="preview-deco deco-two"></div>
+    <div class="preview-window">
+      <div class="preview-top"><strong>Good morning, Aarav <span>☀️</span></strong><span class="preview-date">OCTOBER 2026</span></div>
+      <div class="preview-balance"><span>Available this month</span><strong>₹ 6,420</strong><small>↑ You're doing great this month</small></div>
+      <div class="preview-bars"><div><span>Income</span><b>₹16,000</b><i class="income-bar"></i></div><div><span>Spent</span><b>₹ 9,580</b><i class="expense-bar"></i></div></div>
+      <div class="preview-goal"><span class="goal-emoji">💻</span><div><strong>New laptop</strong><small>You're getting closer!</small><i><b></b></i></div><span>34%</span></div>
+    </div>
+    <div class="floating-note"><span>✦</span> Under budget this month!</div>
+  </div>
+</section>
+<section class="landing-stats" id="features">
+  <div><strong>Less stress</strong><span>See exactly what you have to spend</span></div>
+  <div><strong>More control</strong><span>Build a budget that fits student life</span></div>
+  <div><strong>Big goals</strong><span>Turn saving into a real plan</span></div>
+</section>
+<section class="feature-section">
+  <div class="feature-heading"><span class="eyebrow">YOUR MONEY, IN YOUR CORNER</span><h2>Everything you need<br>to feel in control.</h2></div>
+  <div class="feature-grid">
+    <article><span class="feature-icon lavender">▤</span><h3>A budget that gets you</h3><p>Set a monthly spending plan and keep an eye on what you have left — no spreadsheets required.</p></article>
+    <article><span class="feature-icon mint">⇄</span><h3>Know where it goes</h3><p>Log income and expenses in seconds. See your spending patterns without the guilt trip.</p></article>
+    <article><span class="feature-icon peach">◎</span><h3>Save for your thing</h3><p>Make a goal, track every contribution, and watch that “someday” purchase get closer.</p></article>
+  </div>
+</section>
+<section class="landing-cta" id="how-it-works"><div><span class="eyebrow">YOUR FUTURE SELF SAYS THANKS</span><h2>Ready to feel good<br>about your money?</h2><p>Free to use. Easy to start. Made for your life.</p><a class="button" href="{{ url_for('register') }}">Create your free account <span>→</span></a></div></section>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Transactions — Pennywise{% endblock %}
+{% block content %}
+<section class="dashboard-page">
+  <div class="welcome-row page-title-row"><div><span class="eyebrow">YOUR MONEY ACTIVITY</span><h1>Transactions</h1><p>Every income and expense, all in one place.</p></div><a class="button" href="#add-entry">+ Add transaction</a></div>
+  <div class="transaction-totals">
+    <div><span>Income this month</span><strong class="money-in">+₹{{ "%.2f"|format(income) }}</strong></div>
+    <div><span>Expenses this month</span><strong class="money-out">−₹{{ "%.2f"|format(expenses) }}</strong></div>
+    <div><span>Net this month</span><strong>₹{{ "%.2f"|format(income-expenses) }}</strong></div>
+  </div>
+  <div class="panel transaction-table-panel">
+    <div class="table-toolbar"><div><h2>Transaction history</h2><p>Showing activity for {{ month }}</p></div>
+      <form class="filter-form" method="get"><input type="month" name="month" value="{{ month }}"><select name="kind"><option value="">All types</option><option value="income" {% if kind == 'income' %}selected{% endif %}>Income</option><option value="expense" {% if kind == 'expense' %}selected{% endif %}>Expenses</option></select><button class="button button-small" type="submit">Filter</button></form>
+    </div>
+    <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Transaction</th><th>Category</th><th>Date</th><th>Type</th><th>Amount</th><th></th></tr></thead><tbody>
+      {% for row in transactions %}
+        <tr><td><strong>{{ row.title }}</strong>{% if row.note %}<small>{{ row.note }}</small>{% endif %}</td><td><span class="category-tag">{{ row.category }}</span></td><td>{{ row.transaction_date }}</td><td><span class="kind-tag {{ row.kind }}">{{ row.kind|title }}</span></td><td class="{% if row.kind == 'income' %}money-in{% else %}money-out{% endif %}">{% if row.kind == 'income' %}+{% else %}−{% endif %}₹{{ "%.2f"|format(row.amount) }}</td><td><form action="{{ url_for('delete_transaction', transaction_id=row.id) }}" method="post" onsubmit="return confirm('Delete this transaction?')"><button class="delete-icon" aria-label="Delete {{ row.title }}">×</button></form></td></tr>
+      {% else %}<tr><td colspan="6" class="table-empty">No transactions for this month. Add one below.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+  <div class="panel add-transaction-panel" id="add-entry">
+    <div class="panel-head"><div><h2>Add a transaction</h2><p>It only takes a few seconds.</p></div></div>
+    <form action="{{ url_for('add_transaction') }}" method="post" class="entry-form">
+      <label>Type<select name="kind" id="entry-kind"><option value="expense">Expense</option><option value="income">Income</option></select></label>
+      <label>Description<input type="text" name="title" maxlength="100" placeholder="e.g. Lunch with friends" required></label>
+      <label>Category<select name="category" id="entry-category" required>
+        {% for category in expense_categories %}<option value="{{ category }}" data-kind="expense">{{ category }}</option>{% endfor %}
+        {% for category in income_categories %}<option value="{{ category }}" data-kind="income">{{ category }}</option>{% endfor %}
+      </select></label>
+      <label>Amount (₹)<input type="number" name="amount" min="0.01" max="100000000" step="0.01" placeholder="0.00" required></label>
+      <label>Date<input type="date" name="transaction_date" value="{{ today }}" max="{{ today }}" required></label>
+      <label class="wide-field">Note <span class="optional">(optional)</span><input type="text" name="note" maxlength="300" placeholder="Add a note"></label>
+      <button class="button" type="submit">Save transaction <span>→</span></button>
+    </form>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  const entryKind = document.getElementById('entry-kind');
+  const entryCategory = document.getElementById('entry-category');
+  function syncCategories() {
+    const options = Array.from(entryCategory.options);
+    options.forEach(option => { option.hidden = option.dataset.kind !== entryKind.value; });
+    entryCategory.value = options.find(option => option.dataset.kind === entryKind.value).value;
+  }
+  entryKind.addEventListener('change', syncCategories);
+  syncCategories();
+</script>
+{% endblock %}

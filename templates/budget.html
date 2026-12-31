@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}My budget — Pennywise{% endblock %}
+{% block content %}
+<section class="dashboard-page">
+  <div class="welcome-row page-title-row"><div><span class="eyebrow">PLAN YOUR MONTH</span><h1>My budget</h1><p>A spending plan that works for real student life.</p></div></div>
+  <div class="budget-page-grid">
+    <article class="panel budget-settings">
+      <span class="settings-icon">▤</span><h2>Monthly spending limit</h2><p>Choose the amount you want to spend this month. Your dashboard will keep track as you go.</p>
+      <form method="post" class="budget-form"><label>Monthly budget (₹)<div class="currency-input"><span>₹</span><input type="number" name="monthly_budget" min="1" max="100000000" step="0.01" value="{{ '%.2f'|format(budget) }}" required></div></label><button class="button" type="submit">Save budget</button></form>
+    </article>
+    <article class="panel budget-breakdown">
+      <div class="panel-head"><div><h2>Where it's going</h2><p>This month's expense categories</p></div></div>
+      {% if spending %}
+        {% for row in spending %}
+          <div class="breakdown-row"><div><span class="category-dot dot-{{ loop.index }}"></span><strong>{{ row.category }}</strong><b>₹{{ "%.2f"|format(row.amount) }}</b></div><div class="breakdown-track"><i class="bar-{{ loop.index }}" style="width: {{ [row.amount / budget * 100, 100]|min }}%"></i></div></div>
+        {% endfor %}
+      {% else %}<div class="empty-inline">You haven't logged any expenses this month yet.</div>{% endif %}
+    </article>
+  </div>
+</section>
+{% endblock %}

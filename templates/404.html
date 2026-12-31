@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Page not found — Pennywise{% endblock %}
+{% block content %}
+<section class="dashboard-page"><div class="empty-state"><span class="eyebrow">404 · OFF THE LEDGER</span><h1>This page doesn't add up.</h1><p>The page you're looking for isn't here.</p><a class="button" href="{% if current_user %}{{ url_for('dashboard') }}{% else %}{{ url_for('index') }}{% endif %}">Back to Pennywise</a></div></section>
+{% endblock %}

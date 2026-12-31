@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Log in — Pennywise{% endblock %}
+{% block content %}
+<section class="auth-page">
+  <form class="auth-card" method="post">
+    <span class="eyebrow">GOOD TO SEE YOU AGAIN</span><h1>Welcome back.</h1><p>Log in to pick up where you left off.</p>
+    {% if error %}<div class="form-error">{{ error }}</div>{% endif %}
+    <label>Email address<input type="email" name="email" placeholder="you@university.edu" required autocomplete="email"></label>
+    <label>Password<input type="password" name="password" placeholder="Your password" required autocomplete="current-password"></label>
+    <button class="button button-full" type="submit">Log in <span>→</span></button>
+    <div class="auth-switch">New to Pennywise? <a href="{{ url_for('register') }}">Create an account</a></div>
+  </form>
+</section>
+{% endblock %}
